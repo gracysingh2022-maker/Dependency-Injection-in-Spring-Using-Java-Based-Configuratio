@@ -1,0 +1,54 @@
+// DependencyInjectionDemo.java
+package com.example;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.*;
+import org.springframework.stereotype.Component;
+
+// ------------------- Interface -------------------
+interface MessageService {
+    void sendMessage(String message);
+}
+
+// ------------------- Implementation -------------------
+@Component
+class EmailService implements MessageService {
+    @Override
+    public void sendMessage(String message) {
+        System.out.println("Sending Email with message: " + message);
+    }
+}
+
+// ------------------- Dependent Class -------------------
+@Component
+class UserController {
+    private MessageService messageService;
+
+    // Constructor-based Dependency Injection
+    @Autowired
+    public UserController(MessageService messageService) {
+        this.messageService = messageService;
+    }
+
+    public void processMessage(String msg) {
+        messageService.sendMessage(msg);
+    }
+}
+
+// ------------------- Configuration Class -------------------
+@Configuration
+@ComponentScan(basePackages = "com.example")
+class AppConfig { }
+
+// ------------------- Main Application -------------------
+public class DependencyInjectionDemo {
+    public static void main(String[] args) {
+        AnnotationConfigApplicationContext context =
+                new AnnotationConfigApplicationContext(AppConfig.class);
+
+        UserController controller = context.getBean(UserController.class);
+        controller.processMessage("Hello, Spring Java-Based Configuration!");
+
+        context.close();
+    }
+}
